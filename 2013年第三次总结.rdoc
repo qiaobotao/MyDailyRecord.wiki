@@ -1,0 +1,71 @@
+上周六分配了活，做个注册用户的收集，很简单，手头上没有框架，就写了个servlet+mysql的，一共用了将近两个小时吧，最后部署的时候遇到了问题，恶心无比，那就是存入的数据中文到数据库中是？，开发我最讨厌就是乱码了所以就这次机会，把乱码的一些问题总结下，以备后患。
+    1.安装过程中的乱码
+       安装过程指的是在安装mysql的时候就出现了问题，擦，这多悲催！因为从根上就出了问题，不过这个可以更改的。打开D:\Program Files\MySQL\MySQL Server 5.0（这是我本机的路径）里面有个my.ini文件打开修改两个地方
+在57行的地方default-character-set改成 default-character-set=utf8
+在81行的地方default-character-set 改成 default-character-set=utf8 也许版本不同行数有细微的差别。这样数据库的中文支持就可以了。
+     2.url中获取中文参数的时候乱码
+        这个大多的解决方式就是在java代码里去处理了，在获取参数值后在经过一次转码，如：
+String name = new String(p_name.getBytes("ISO-8859-1"), "UTF-8");一般这么处理就可以得到正确的中文数据了。其实不必要这么去处理，你可以设置在tomcat容器中都是utf8的编码格式，就是在你tomcat设置端口的地方 添加一句话 如：
+<Connector port="8087" protocol="HTTP/1.1" 
+               maxThreads="150" connectionTimeout="2000" 
+               redirectPort="8442" URIEncoding="UTF-8"/>最后加上URIEncoding=“UTF-8”即可
+（这次就是吃了这个亏，本地tomcat没有做处理，然后就是利用第一种方法去做的处理，当部署的时候直接拷贝原来系统的tomcat，就有转码处理了，所以参数传到后台的格式本来就是UTF8的了，但是在经过错错误的转码后就成了？，三个小时的时间就这么浪费掉了）
+    3.数据库连接的部分设置编码格式
+        jdbc:mysql://127.0.0.1:3306/ee?characterEncoding=utf8
+    4.sql语句查看mysql数据库的编码格式
+show variables like “%colla%”    和   show varables like “%char%” 如果查出来是 gbk2312或 gbk 那就是只支持简体中文，不支持繁体和特殊字符的插入，所以要改成utf8
+   5.还有一种可能导致乱码的就是系统编码格式，呵呵，这个也是听说，没有遇见过，因为当tomcat注册成服务的时候，就和启动bat文件走不同的配置了，所以你原来写的配置文件几乎没啥作用了，所以当你的系统的编码格式有差异的情况下还是可能导致乱码的，这里只是做个记录，因为没有遇到过。
+
+其实这个东西做熟悉了，只看是啥乱码就知道是哪里的错误，因为乱码还是很有规律的，有全是？的也有全是黑色方块的，或者彻底是乱码的，做的项目还是少，见的多了 就有经验了。 
+
+
+这次开发虽然简单的不行，但是还是利用到了一个东西，就是proxool，这个要感谢明哥（周明明，讲东西永远是这么严谨透彻）， 他是一种java数据库连接池技术，这个连接池提供监控的功能，方便易用，便于发现连接泄漏的情况。配置也很简单
+导入 proxool-0.9.1.jar  proxool-cglib.jar  commons-logging-1.1.1.jar 三个jar包，
+web.xml配置如下：
+<servlet>  
+   	    <servlet-name>ServletConfigurator</servlet-name>  
+    	<servlet-class>org.logicalcobwebs.proxool.configuration.ServletConfigurator</servlet-class>  
+    	<init-param>  
+       		<param-name>xmlFile</param-name>  //
+      		<param-value>WEB-INF/proxool.xml</param-value>  //proxool.xml文件路径
+    	</init-param>
+    	<load-on-startup>0</load-on-startup>  
+  	</servlet>  
+proxool.xml 配置如下：
+ <?xml version="1.0" encoding="UTF-8"?>
+<something-else-entirely>
+	<proxool>
+		<alias>usercollect</alias>
+		<driver-url>jdbc:mysql://127.0.0.1:3306/usercollect</driver-url>
+		<driver-class>com.mysql.jdbc.Driver</driver-class> 
+		<driver-properties>
+			<property name="user" value="root" />
+			<property name="password" value="1" />
+			<property name="useUnicode" value="true"/>
+			<property name="characterEncoding" value="utf8"/>
+		</driver-properties> 
+		<maximum-connection-count>100</maximum-connection-count> 
+		<minimum-connection-count>10</minimum-connection-count> 
+		<house-keeping-sleep-time>90000</house-keeping-sleep-time>
+		<maximum-new-connections>10</maximum-new-connections> 
+		<prototype-count>5</prototype-count> 
+		<test-before-use>true</test-before-use>
+		<house-keeping-test-sql>select CURRENT_DATE</house-keeping-test-sql>
+	</proxool>
+</something-else-entirely> 
+
+java类中获得connection的方法
+public static Connection getConnection() throws Exception {
+		Class.forName("org.logicalcobwebs.proxool.ProxoolDriver");
+		try{
+			Connection connection = DriverManager.getConnection("proxool.usercollect");//这个名字要和配置文件中的alias相同。
+			//关闭自动commit
+			if(connection.getAutoCommit()){
+				connection.setAutoCommit(false);
+			}
+			return connection;
+		}catch(Throwable t){
+			throw new Exception(t);
+		}
+	} 
+就这些。呵呵。。。。。。。
