@@ -1,0 +1,51 @@
+该版本是仿国家病虫害预警系统所写，所用技术有springMVC，hibernate事物托管，springSet注入，建立表格是利用hibernate标注。前台技术没有用到多少。
+思想定位：系统核心处理方法，每个request都统一通过一个核心方法，优点利于管理。方便扩展。可以预留接口。但在本系统中没有充分体现，只是集中处理了session失效，异常页面控制。
+public abstract class CommonController extends AbstractController{
+ 
+    protected final Log log = LogFactory.getLog(getClass());
+ 
+ @Override
+ protected ModelAndView handleRequestInternal(HttpServletRequest request,
+   HttpServletResponse response) throws Exception {
+  
+  ModelAndView mv = null;
+  try {
+   mv = beforeHandleRequestInternal(request, response, mv);
+   if (mv == null) {
+    mv = doHandleRequestInternal(request, response, mv);
+   }
+   mv = afterHandleRequestInternal(request, response, mv);
+   
+   return mv;
+  } catch (Exception e) {
+   log.error(e);
+   e.printStackTrace();
+   mv = new ModelAndView("../../error");
+   mv.addObject("exception", e);
+   return mv;
+  }
+ }
+ 
+ private ModelAndView beforeHandleRequestInternal(HttpServletRequest request,
+   HttpServletResponse response, ModelAndView mv) throws Exception {
+  
+  UserInfo name = (UserInfo) request.getSession().getAttribute("user");
+  String path = request.getServletPath();
+  
+  if (name == null && !"/login.do".equals(path)) {
+   mv = new ModelAndView("../../sessionout");
+   mv.addObject("errorMessage", "您还没有登录或者登录超时，请登录！");
+  }
+  return mv;
+ }
+ 
+ protected abstract ModelAndView doHandleRequestInternal(HttpServletRequest request,
+   HttpServletResponse response, ModelAndView mv) throws Exception;
+ 
+ private ModelAndView afterHandleRequestInternal(HttpServletRequest request,
+   HttpServletResponse response, ModelAndView mv) throws Exception {
+  return mv;
+ }
+代码如上。
+本次问题：开发时间过长。
+下次突破：利用Struts2+Spring+hibernate开发 利用struts2的MVC 前台技术尽量多应用例如js和Ajax等。
