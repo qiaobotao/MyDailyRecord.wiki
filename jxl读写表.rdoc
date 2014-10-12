@@ -1,0 +1,53 @@
+public static void main(String[] args) throws Exception {
+  // TODO Auto-generated method stub
+  String filePath = "C://Documents and Settings//xiaoqiao//桌面//调查基点县统计【201009】.xls";
+  String filePath2 = "C://Documents and Settings//xiaoqiao//桌面//china_xian_excel.XLS";
+  File excelTemp = new File(filePath);
+  File excelTemp2 = new File(filePath2);
+  Workbook wbTemp = Workbook.getWorkbook(excelTemp);
+  Workbook wbTemp2 = Workbook.getWorkbook(excelTemp2);
+  WritableWorkbook  workBook1 = Workbook.createWorkbook(new File("C://Documents and Settings//xiaoqiao//桌面//AAAAA.xls"), wbTemp);
+  WritableWorkbook  workBook2 = Workbook.createWorkbook(new File("C://Documents and Settings//xiaoqiao//桌面//BBBBB.xls"), wbTemp2);
+  String s = "";
+  String ss = "";
+  int ww=0;
+  ////////////////////////////
+  WritableSheet sheet = workBook1.getSheet(2);
+  WritableSheet sheet2 = workBook2.getSheet(0);
+  Cell cell = null;
+  Cell cell2 = null;
+  NumberCell cell3 = null;
+  int biaoji=0;
+  int biaoji2=0;
+  for(int i = 0;i<sheet.getRows();i++){
+   cell = sheet.getCell(8,i);
+   biaoji2=i;
+   s = cell.getContents();
+   boolean tag = false;
+   for(int j = 0;j<sheet2.getRows();j++){
+    cell2 = sheet2.getCell(0,j);
+    ss = cell2.getContents();
+    if(ss.equals(s)){
+     biaoji =j;
+     tag = true;
+     break;
+    }
+   }
+   if(tag){
+    ww=ww+1;
+    System.out.println(biaoji2+"  "+biaoji+s);
+    for(int ii = 2;ii<3;ii++){
+     cell3 = (NumberCell) sheet2.getCell(ii,biaoji);
+     double ssss = cell3.getValue();
+     System.out.println(ssss);
+     Label label = new Label(11, biaoji2, String.valueOf(ssss));
+     sheet.addCell(label);
+    }
+   }
+  }
+  System.out.println(ww);
+  workBook1.write();
+  workBook2.write();
+  workBook1.close();
+  workBook2.close();
+ }
