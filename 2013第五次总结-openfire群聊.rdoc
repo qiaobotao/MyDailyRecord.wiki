@@ -1,0 +1,39 @@
+今天的遭遇只能用一句“我操”，来形容
+1.openfire实现群聊信息
+原生的openfire是不支持群聊的（群聊和会议室是两个概念），所以要写插件实现。大体思路是，服务器接收到 类型为groupchat的Message在Messagerouter方法里，第一次包拦截的时候如下代码：
+ClientSession session = sessionManager.getSession(packet.getFrom());
+        try {
+            // Invoke the interceptors before we process the read packet
+            InterceptorManager.getInstance().invokeInterceptors(packet, session, true, false);
+          //拦截信息，下面将conference信息拦截，拦截后，给插件处理，在有插件做分发。 change by joe
+            
+            Packet copyPacket = packet.createCopy();
+            Message message = (Message) copyPacket;
+    		if (packet instanceof Message) {
+    			
+    			
+        		if(message.getType() == Message.Type.groupchat){//是群组 然后就过滤掉
+        			
+        			return;
+        		}} 
+
+
+然后在插件里实现群组信息的分发，将groupchat类型改成chat类型。然后将群组的名单for循环一遍，即JID改变，然后调用MessageRouter里面的router方法，实现消息群发，这样实现的好处是不改变他原来的消息发送机制，将来做集群出错后也好排错。拦截信息后代码处理如下：
+            Packet copyPacket = packet.createCopy();
+		Message message = (Message) copyPacket;
+		if(message.getType() == Message.Type.groupchat){
+			message.setType(Message.Type.chat);
+			String domain = message.getFrom().getDomain();
+			message.setTo("test2@"+domain);//拦截信息后给特定的用户发送
+		server.getMessageRouter().route(message); 
+
+2.插件的触发方式
+1.       拦截器方式，在你的插件中添加包拦截器，在拦截器中实现你的功能。通过InterceptorManager.getInstance().addInterceptor()添加。
+
+2.       component方式，在插件中添加component。通过ComponentManager.getInstance().addComponent（）添加。
+
+3.      Handler方式，通过XMPPServer.getInstance().getIQRouter().addHandler(yourHandler);
+
+4.      PropertyEventListener方式：通过                                          
+
+PropertyEventDispatcher.addListener(yourPropertyEventListner)添加。
