@@ -16,7 +16,7 @@ Candidate候选人: 类似Proposer律师，可以被选为一个新的领导人�
 Raft阶段分为两个，首先是选举过程，然后在选举出来的领导人带领进行正常操作，比如日志复制等。下面用图示展示这个过程：
 
 1. 任何一个服务器都可以成为一个候选者Candidate，它向其他服务器Follower发出要求选举自己的请求：
-
+![](https://github.com/qiaobotao/MyDailyRecord/blob/master/github-img/raft1.png)
 2. 其他服务器同意了，发出OK。
 
 
