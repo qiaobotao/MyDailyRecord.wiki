@@ -5,9 +5,10 @@
   }`
  
 2、使用 JDK1.5提供的锁（java.util.concurrent.locks.Lock）。代码如下
-    lock.lock(); 
+     
+  `lock.lock(); 
     value = map.get(key);
-    lock.unlock();  
+    lock.unlock(); `  
 
 3、使用 JDK1.5 提供的读写锁（java.util.concurrent.locks.ReadWriteLock）。代码如下
 rwlock.readLock().lock(); 
