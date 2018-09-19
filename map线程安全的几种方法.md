@@ -1,4 +1,5 @@
  1.使用 synchronized 关键字，代码如下
+  
 `synchronized(anObject) {
         value = map.get(key);
   }`
