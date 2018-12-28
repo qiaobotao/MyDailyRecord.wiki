@@ -13,3 +13,5 @@
 `pip install opencv-contrib-python`
 
 或者利用Anaconda可视化安装
+
+安装opencv后，如果在调用的时候一切顺利还好，如果报如下错误，则需要下载depends.exe 这个软件，打开这个软件选择Anaconda\Lib\site-packages\cv2\cv2.cp37-win_amd64.pyd,来查看缺少那些DLL文件，然后下载相应的文件，放到Anaconda\Lib\site-packages\cv2\文件夹下即可
