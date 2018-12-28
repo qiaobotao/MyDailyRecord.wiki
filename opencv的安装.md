@@ -1,5 +1,5 @@
-## opencv安装分为两种方式
-### 1.利用Anaconda安装或者pip安装
+## opencv安装及配置
+### 利用Anaconda安装或者pip安装
 在安装Anaconda安装时，会提示是否将Anaconda和其中自带的python放到环境变量中，选择后，可以在cmd环境下检验，如下图
 
 ![python版本](https://github.com/qiaobotao/MyDailyRecord/blob/master/github-img/TimLine%E5%9B%BE%E7%89%8720181228130328.png)
@@ -23,3 +23,4 @@
 打开这个软件选择Anaconda\Lib\site-packages\cv2\cv2.cp37-win_amd64.pyd,来查看缺少那些DLL文件，然后下载相应的文件，放到Anaconda\Lib\site-packages\cv2\文件夹下即可
 
 ![查看缺少DLL文件](https://github.com/qiaobotao/MyDailyRecord/blob/master/github-img/TimLine%E5%9B%BE%E7%89%8720181228145738.png)
+
