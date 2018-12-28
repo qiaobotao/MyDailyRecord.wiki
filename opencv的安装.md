@@ -9,7 +9,7 @@
 如果这样安装，指定的Python版本及一些第三方lib包就是Anaconda统一管理，安装后放在其安装包下的Lib\site-packages下。
 执行如下指令安装opencv及拓展包
 
-`pip install opencv-python`
+`pip install opencv-python`  
 `pip install opencv-contrib-python`
 
 或者利用Anaconda可视化安装
